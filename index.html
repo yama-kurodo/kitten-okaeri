@@ -1320,7 +1320,17 @@ function renderChart() {
   const lp = pts[pts.length - 1];
   s += '<text class="val" x="' + x(lp.t) + '" y="' + (y(lp.w) - 9) + '" text-anchor="end">' + lp.w + "g</text>";
   const md = d => { const z = parse(d); return (z.getMonth() + 1) + "/" + z.getDate(); };
-  s += '<text x="' + L + '" y="' + (H - 6) + '">' + md(pts[0].d) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + md(lp.d) + "</text>";
+  // 日付は体重を付けた日ごとに出す。となりと近すぎて重なる日はとばす（最初と最新は必ず出す）
+  const GAP = 30, xl = x(lp.t);
+  let prevX = -1e9;
+  pts.forEach((p, i) => {
+    const px = x(p.t), last = i === pts.length - 1;
+    if (!last && (px - prevX < GAP || xl - px < GAP)) return;
+    const anchor = i === 0 ? "start" : last ? "end" : "middle";
+    s += '<line class="grid" x1="' + px + '" x2="' + px + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '"/>';
+    s += '<text x="' + (last ? W - R : i === 0 ? L : px) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + md(p.d) + "</text>";
+    prevX = px;
+  });
   box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="体重の変化。最新は' + lp.w + 'グラム">' + s + "</svg>";
 }
 
